@@ -323,6 +323,9 @@ html:not(.js) .review{scroll-snap-align:start;}
 .price h2{font-size:var(--text-xl);line-height:1.2;font-variant-numeric:tabular-nums;}
 .price__sub{margin-top:var(--space-m);color:var(--muted-on-navy);max-width:44ch;}
 .price__guarantee{margin-top:var(--space-m);padding-top:var(--space-m);border-top:1px solid var(--line-on-navy);max-width:44ch;}
+.price__terms{margin-top:var(--space-xs);font-size:var(--text-s);}
+.price__terms a{color:var(--muted-on-navy);}
+.price__terms a:hover{color:var(--sky);}
 .price__say .btn{margin-top:var(--space-l);}
 .price__desk{position:relative;padding:var(--space-xl) 0 var(--space-xl) var(--space-xl);}
 .price__desk::before{content:"";position:absolute;z-index:0;inset:0 -50vw 0 0;background:var(--blue);border-radius:var(--radius) 0 0 var(--radius);}
