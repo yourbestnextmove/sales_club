@@ -355,6 +355,12 @@ html:not(.js) .review{scroll-snap-align:start;}
 .calendar{min-height:480px;display:grid;place-items:center;text-align:center;padding:var(--space-l);border:2px dashed var(--line-on-navy);border-radius:var(--radius);color:var(--muted-on-navy);font-size:var(--text-s);}
 .calendar--live{display:block;min-height:640px;padding:0;border:1px solid var(--line-on-navy);overflow:hidden;text-align:left;}
 .calendar--live .meetings-iframe-container{width:100%;}
+@media (max-width:600px){
+  /* phones: the calendar runs edge to edge (at 333px HubSpot shows a sideways scrollbar), with no outline to misalign,
+     and is tall enough that the whole booking form shows without scrolling inside its own box. HubSpot sets the height inline. */
+  .calendar--live{margin-inline:calc(var(--gutter) * -1);border:0;border-radius:0;}
+  .calendar--live iframe{height:800px !important;}
+}
 
 /* faq */
 .faq{padding-block:var(--space-2xl);}
