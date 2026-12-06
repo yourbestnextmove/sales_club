@@ -1,0 +1,94 @@
+// 1. Fills the one-page sheet in, and boxes the part being built, as each workshop reaches the middle of the screen.
+(function(){
+  var sheet=document.querySelector('.sheet');
+  var steps=document.querySelectorAll('.step');
+  if(!sheet||!steps.length) return;
+  var fills=sheet.querySelectorAll('.sheet__fill');
+  var boxes=sheet.querySelectorAll('.sheet__focus');
+  if(!('IntersectionObserver' in window)){
+    fills.forEach(function(f){f.classList.add('is-on');});
+    return;
+  }
+  function show(n){
+    sheet.setAttribute('data-at',n);
+    fills.forEach(function(f){f.classList.toggle('is-on',Number(f.getAttribute('data-from'))<=n);});
+    boxes.forEach(function(b){b.classList.toggle('is-on',Number(b.getAttribute('data-at'))===n);});
+  }
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting) show(Number(e.target.getAttribute('data-step')));
+    });
+  },{rootMargin:'-45% 0px -45% 0px'});
+  steps.forEach(function(s){io.observe(s);});
+})();
+
+// 2. Review carousel: slides on every 7 seconds, pauses on hover or focus, and only moves on click when motion is reduced.
+(function(){
+  var root=document.querySelector('.quotes');
+  if(!root) return;
+  var track=root.querySelector('.quotes__track');
+  var slides=root.querySelectorAll('.quotes__slide');
+  var dots=root.querySelectorAll('.quotes__dot');
+  var i=0, timer=null, paused=false;
+  var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function go(n){
+    i=(n+slides.length)%slides.length;
+    track.style.transform='translateX('+(-100*i)+'%)';
+    slides.forEach(function(s,k){s.setAttribute('aria-hidden',k===i?'false':'true');s.querySelectorAll('a').forEach(function(a){if(k===i)a.removeAttribute('tabindex');else a.setAttribute('tabindex','-1');});});
+    dots.forEach(function(d,k){d.setAttribute('aria-current',k===i?'true':'false');});
+  }
+  function start(){ if(still) return; stop(); timer=setInterval(function(){ if(!paused) go(i+1); },7000); }
+  function stop(){ if(timer) clearInterval(timer); timer=null; }
+  dots.forEach(function(d){d.addEventListener('click',function(){go(Number(d.getAttribute('data-go'))); start();});});
+  root.addEventListener('mouseenter',function(){paused=true;});
+  root.addEventListener('mouseleave',function(){paused=false;});
+  root.addEventListener('focusin',function(){paused=true;});
+  root.addEventListener('focusout',function(){paused=false;});
+  go(0); start();
+})();
+
+// 3. Review rows: each row waits, slides one card along, then stops so people can read.
+//    The top row moves left, the bottom row right. Cards are moved round, so there's never a gap.
+(function(){
+  var rows=document.querySelectorAll('.reviews__row');
+  if(!rows.length) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var section=document.querySelector('.reviews');
+  var paused=false;
+  section.addEventListener('mouseenter',function(){paused=true;});
+  section.addEventListener('mouseleave',function(){paused=false;});
+  section.addEventListener('focusin',function(){paused=true;});
+  section.addEventListener('focusout',function(){paused=false;});
+  function stepOf(track){
+    var a=track.children[0], b=track.children[1];
+    return b.getBoundingClientRect().left-a.getBoundingClientRect().left;
+  }
+  function move(row){
+    if(paused) return;
+    var track=row.querySelector('.reviews__track');
+    var d=stepOf(track);
+    if(row.getAttribute('data-dir')==='left'){
+      track.style.transition='transform .8s cubic-bezier(.65,0,.35,1)';
+      track.style.transform='translateX('+(-d)+'px)';
+      track.addEventListener('transitionend',function done(){
+        track.removeEventListener('transitionend',done);
+        track.style.transition='none';
+        track.appendChild(track.firstElementChild);
+        track.style.transform='translateX(0)';
+      });
+    } else {
+      track.style.transition='none';
+      track.insertBefore(track.lastElementChild,track.firstElementChild);
+      track.style.transform='translateX('+(-d)+'px)';
+      track.getBoundingClientRect();
+      track.style.transition='transform .8s cubic-bezier(.65,0,.35,1)';
+      track.style.transform='translateX(0)';
+    }
+  }
+  rows.forEach(function(row,k){
+    setTimeout(function(){
+      move(row);
+      setInterval(function(){move(row);},8000);
+    },6000+k*4000);
+  });
+})();
