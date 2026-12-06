@@ -92,3 +92,46 @@
     },6000+k*4000);
   });
 })();
+
+// 4. Who goes for a call. Three steps are counted, each once per visit at most where that makes sense:
+//    a click on any "Book a call" button, the calendar coming into view, and a first click inside the calendar.
+//    Nothing is sent unless the visitor accepted cookies: consent.js holds these back until then.
+(function(){
+  function send(name,params,meta){
+    function go(){
+      if(window.gtag) window.gtag('event',name,params||{});
+      if(meta && window.fbq) window.fbq('trackCustom',meta,params||{});
+    }
+    if(window.ybnmOnConsent) window.ybnmOnConsent(go); else go();
+  }
+  document.querySelectorAll('a[data-track]').forEach(function(a){
+    a.addEventListener('click',function(){
+      send('sales_club_book_click',{button:a.getAttribute('data-track')},'BookCallClick');
+    });
+  });
+  var cal=document.querySelector('.calendar');
+  if(!cal) return;
+  if('IntersectionObserver' in window){
+    var seen=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        seen.disconnect();
+        send('sales_club_calendar_seen');
+      });
+    },{threshold:.4});
+    seen.observe(cal);
+  }
+  // The calendar is HubSpot's own frame, so the page can't see clicks inside it.
+  // It can see the moment the frame takes focus, which is the visitor's first click on a date or time.
+  var touched=false;
+  window.addEventListener('blur',function(){
+    if(touched) return;
+    setTimeout(function(){
+      var el=document.activeElement;
+      if(el && el.tagName==='IFRAME' && cal.contains(el)){
+        touched=true;
+        send('sales_club_calendar_click',null,'CalendarClick');
+      }
+    },0);
+  });
+})();
