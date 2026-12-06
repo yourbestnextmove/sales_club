@@ -8,7 +8,7 @@ function onScroll(){
 
   const docHeight = document.documentElement.scrollHeight - window.innerHeight;
   const pct = docHeight > 0 ? (scrolled / docHeight) * 100 : 0;
-  progressBar.style.width = pct + '%';
+  progressBar.style.transform = 'scaleX(' + (pct / 100) + ')';
 }
 window.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
