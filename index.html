@@ -197,7 +197,7 @@
 </script>
 <link rel="preload" href="https://yourbestnextmove.com/hubfs/l" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://yourbestnextmove.com/hubfs/l%20%281%29" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="page.css?v=6">
+<link rel="stylesheet" href="page.css?v=7">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
@@ -478,10 +478,13 @@
 
   <section class="hours" id="hours" aria-labelledby="hours-h">
     <div class="container hours__inner">
-      <a class="video" href="https://www.youtube.com/watch?v=obQfGmhOa4c" target="_blank" rel="noopener">
-        <img src="assets/video-poster-what-is-sales-club.jpg" alt="Paul explaining Sales Club" width="720" height="1280" loading="lazy">
-        <span class="video__play">Watch: what is Sales Club? 1 min 40</span>
-      </a>
+      <div class="video">
+        <video controls playsinline preload="none" poster="assets/video-poster-what-is-sales-club.jpg" width="720" height="1280" aria-label="Paul explaining Sales Club, 1 minute 40">
+          <source src="assets/what-is-sales-club.mp4" type="video/mp4">
+          <a href="https://www.youtube.com/watch?v=obQfGmhOa4c">Watch Paul explain Sales Club on YouTube</a>
+        </video>
+        <button class="video__start" type="button" hidden><span class="video__play">Watch: what is Sales Club? 1&nbsp;min&nbsp;40</span></button>
+      </div>
       <div>
         <h2 id="hours-h" class="hours__title"><span class="hours__big">19 hours</span></h2>
         <p class="hours__sum" aria-hidden="true"><span class="k k--w">12</span> + <span class="k k--c">6</span> + <span class="k k--p">1</span></p>
@@ -732,7 +735,7 @@
   </div>
 </footer>
 
-<script src="page.js?v=6"></script>
+<script src="page.js?v=7"></script>
 <script>
   // If the visitor arrived with campaign tags (for example from an ad), drop the site's own tags
   // from the calendar so HubSpot credits the booking to the ad, not to "salesclub / website".

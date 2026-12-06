@@ -166,3 +166,20 @@
   },{threshold:.6});
   io.observe(sc);
 })();
+
+// 6. The "What is Sales Club?" video plays on the page. Until it is clicked it shows the poster and the Watch label;
+//    the click starts it with the normal controls. Without the script the video simply has its controls from the start.
+(function(){
+  document.querySelectorAll('.video').forEach(function(box){
+    var v=box.querySelector('video'),b=box.querySelector('.video__start');
+    if(!v||!b) return;
+    v.removeAttribute('controls');
+    b.hidden=false;
+    b.addEventListener('click',function(){
+      b.hidden=true;
+      v.setAttribute('controls','');
+      var p=v.play(); if(p&&p.catch) p.catch(function(){});
+      v.focus();
+    });
+  });
+})();

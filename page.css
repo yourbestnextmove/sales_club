@@ -270,7 +270,10 @@ html:not(.js) .sheet__focus{display:none;}
 .hours__sub{margin-top:var(--space-s);font-weight:700;font-size:var(--text-l);line-height:1;color:var(--muted);}
 .video{position:relative;display:block;max-width:360px;margin-top:var(--space-xs);border-radius:var(--radius);overflow:hidden;color:var(--on-navy);text-decoration:none;}
 .video__play{position:absolute;left:var(--space-m);bottom:var(--space-m);background:var(--navy);padding:12px var(--space-s);border-radius:var(--radius-sm);font-weight:700;font-size:var(--text-s);}
-.video:hover .video__play{background:var(--blue);}
+.video video{display:block;width:100%;height:auto;aspect-ratio:9 / 16;background:var(--navy);}
+.video__start{position:absolute;inset:0;width:100%;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;}
+.video__start:hover .video__play{background:var(--blue);}
+.video__start:focus-visible{outline-offset:-6px;}
 .hours__bar{display:grid;grid-template-columns:12fr 6fr 1fr;gap:4px;margin-top:var(--space-l);height:16px;}
 .hours__seg{border-radius:4px;}
 .hours__seg--w,.hours__row--w dt::before{background:var(--blue);}
