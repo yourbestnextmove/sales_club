@@ -169,7 +169,12 @@
 
 // 6. The "What is Sales Club?" video plays on the page. Until it is clicked it shows the poster and the Watch label;
 //    the click starts it with the normal controls. Without the script the video simply has its controls from the start.
+//    A play and a watch to the end are counted in GA4 and Meta, only once the visitor has accepted cookies.
 (function(){
+  function track(ga,meta){
+    function go(){ if(window.gtag) window.gtag('event',ga); if(window.fbq) window.fbq('trackCustom',meta); }
+    if(window.ybnmOnConsent) window.ybnmOnConsent(go); else go();
+  }
   document.querySelectorAll('.video').forEach(function(box){
     var v=box.querySelector('video'),b=box.querySelector('.video__start');
     if(!v||!b) return;
@@ -180,6 +185,10 @@
       v.setAttribute('controls','');
       var p=v.play(); if(p&&p.catch) p.catch(function(){});
       v.focus();
+      track('sales_club_video_play','VideoPlay');
     });
+    // Watched to the end: counted once per visit.
+    var done=false;
+    v.addEventListener('ended',function(){ if(done) return; done=true; track('sales_club_video_complete','VideoComplete'); });
   });
 })();
