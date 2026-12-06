@@ -200,8 +200,8 @@ if (burger) {
   const facade = player.querySelector('.intro-video__facade');
   facade.addEventListener('click', () => {
     const iframe = document.createElement('iframe');
-    iframe.src = 'https://www.youtube-nocookie.com/embed/fkwVzqBKY0I?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-    iframe.title = 'Why I started Sales Club';
+    iframe.src = 'https://www.youtube-nocookie.com/embed/obQfGmhOa4c?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+    iframe.title = 'What is Sales Club?';
     iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     player.replaceChildren(iframe);
@@ -231,3 +231,18 @@ window.addEventListener('scroll', () => {
     b.style.transform = `translateY(${y * (0.15 + i * 0.08)}px)`;
   });
 }, { passive: true });
+
+// Board clips in "What you leave with": play only while on screen, never for reduced motion
+(function () {
+  const vids = document.querySelectorAll('.timeline__clip video');
+  if (!vids.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { v.preload = 'auto'; const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+      else { v.pause(); }
+    });
+  }, { threshold: 0.35 });
+  vids.forEach(v => io.observe(v));
+})();
