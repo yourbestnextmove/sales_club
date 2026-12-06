@@ -422,6 +422,13 @@ html:not(.js) .review{scroll-snap-align:start;}
 }
 @media (max-width:1100px){
   .behind__swipe{display:inline;}
+  /* where the desk is wider than the screen it is a strip to swipe, so a tap must not open the big picture */
+  .behind__img{pointer-events:none;}
+}
+@media (max-width:600px){
+  /* phones: a smaller desk, so nearly half of it shows at once */
+  .behind__fig{min-width:760px;}
+  .behind__scroll{margin-top:var(--space-l);}
 }
 
 @media (prefers-reduced-motion:reduce){

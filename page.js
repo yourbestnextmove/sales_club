@@ -135,3 +135,34 @@
     },0);
   });
 })();
+
+// 5. The whole desk on small screens: when it comes into view it glides sideways once, slowly, so the whole desk passes by.
+//    Any touch, click, wheel or key stops it and the strip is then swiped by hand. Skipped when motion is reduced.
+(function(){
+  var sc=document.querySelector('.behind__scroll');
+  if(!sc || !('IntersectionObserver' in window)) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting) return;
+      io.disconnect();
+      var max=sc.scrollWidth-sc.clientWidth;
+      if(max<40) return; // wide screens: the desk already fits
+      var stopped=false,t0=null,dur=Math.min(12000,Math.max(5000,max*14));
+      function halt(){stopped=true;}
+      ['pointerdown','touchstart','wheel','keydown'].forEach(function(n){
+        sc.addEventListener(n,halt,{passive:true,once:true});
+      });
+      function step(t){
+        if(stopped) return;
+        if(t0===null) t0=t;
+        var p=Math.min(1,(t-t0)/dur);
+        var k=p<.5 ? 2*p*p : 1-Math.pow(-2*p+2,2)/2;
+        sc.scrollLeft=max*k;
+        if(p<1) requestAnimationFrame(step);
+      }
+      setTimeout(function(){requestAnimationFrame(step);},700);
+    });
+  },{threshold:.6});
+  io.observe(sc);
+})();
