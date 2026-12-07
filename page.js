@@ -192,3 +192,29 @@
     v.addEventListener('ended',function(){ if(done) return; done=true; track('sales_club_video_complete','VideoComplete'); });
   });
 })();
+
+// 7. Cookie-free count of visits from ads (7 Dec 2026). Runs for every visitor, whatever they choose on the
+//    cookie banner, but only when the link carries ad tags (utm_source) or a Meta click ID. It sends the ad tags
+//    already in the link, the page and the event to Paul's Google Sheet "Sales Club ad visits (cookie-free counter)"
+//    via an Apps Script web app. Nothing is stored on the device and no ID is kept, so no consent is needed.
+//    Two events: "arrived" on load, and "stayed 15s" if the page is still open and visible 15 seconds later.
+(function () {
+  var COUNTER = 'https://script.google.com/macros/s/AKfycbyB3YR-l-dhlvMqC54lU7LT_HDNM_aAl7WzVy4pPX_65lTJ-BZfOmzVcWqUFWGtnNrm/exec';
+  if (COUNTER.indexOf('https://') !== 0) return;
+  var q = new URLSearchParams(location.search);
+  var src = q.get('utm_source') || '';
+  var fb = q.has('fbclid');
+  if (!src && !fb) return;
+  function send(ev) {
+    var body = JSON.stringify({
+      ev: ev, src: src, med: q.get('utm_medium') || '', camp: q.get('utm_campaign') || '',
+      ad: q.get('utm_content') || '', place: q.get('utm_term') || '', page: location.pathname, fb: fb
+    });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(COUNTER, new Blob([body], { type: 'text/plain' }))) return;
+    } catch (e) {}
+    try { fetch(COUNTER, { method: 'POST', mode: 'no-cors', keepalive: true, body: body }); } catch (e) {}
+  }
+  send('arrived');
+  setTimeout(function () { if (document.visibilityState === 'visible') send('stayed 15s'); }, 15000);
+})();
