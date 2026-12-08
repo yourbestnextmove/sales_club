@@ -197,7 +197,8 @@
 //    cookie banner, but only when the link carries ad tags (utm_source) or a Meta click ID. It sends the ad tags
 //    already in the link, the page and the event to Paul's Google Sheet "Sales Club ad visits (cookie-free counter)"
 //    via an Apps Script web app. Nothing is stored on the device and no ID is kept, so no consent is needed.
-//    Two events: "arrived" on load, and "stayed 15s" if the page is still open and visible 15 seconds later.
+//    Events: "arrived" on load, "stayed 15s" if the page is still open and visible 15 seconds later, plus the
+//    cookie banner choice (see below).
 (function () {
   var COUNTER = 'https://script.google.com/macros/s/AKfycbyB3YR-l-dhlvMqC54lU7LT_HDNM_aAl7WzVy4pPX_65lTJ-BZfOmzVcWqUFWGtnNrm/exec';
   if (COUNTER.indexOf('https://') !== 0) return;
@@ -217,4 +218,16 @@
   }
   send('arrived');
   setTimeout(function () { if (document.visibilityState === 'visible') send('stayed 15s'); }, 15000);
+  // Cookie banner button pressed (8 Dec 2026): "cookies accepted" or "cookies rejected". After Accept, a check
+  // 5 seconds later says whether Google Analytics actually loaded, so a fault inside the Facebook or Instagram
+  // app browser shows up in the sheet. No row means the visitor ignored the banner.
+  document.addEventListener('ybnm-consent', function (e) {
+    var c = e && e.detail;
+    if (c === 'accept') {
+      send('cookies accepted');
+      setTimeout(function () { send(window.google_tag_manager ? 'GA loaded' : 'GA did not load'); }, 5000);
+    } else if (c === 'reject') {
+      send('cookies rejected');
+    }
+  });
 })();

@@ -119,6 +119,8 @@
       saveChoice(c);
       banner.style.display = 'none';
       if (c === 'accept') loadTracking(); else clearTrackingCookies();
+      // Tell the cookie-free ad counter (page.js) which button was pressed. No ID or cookie involved.
+      try { document.dispatchEvent(new CustomEvent('ybnm-consent', { detail: c })); } catch (err) {}
     });
     document.body.appendChild(banner);
   }
